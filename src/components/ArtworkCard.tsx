@@ -1,0 +1,34 @@
+interface ArtworkCardProps {
+  imageUrl: string;
+  title: string;
+  username?: string;
+  niche?: string;
+}
+
+const ArtworkCard = ({ imageUrl, title, username, niche }: ArtworkCardProps) => {
+  return (
+    <div className="group animate-fade-in">
+      <div className="aspect-square bg-card rounded-sm overflow-hidden border border-border">
+        <img
+          src={imageUrl}
+          alt={title}
+          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+          loading="lazy"
+        />
+      </div>
+      <div className="mt-2 space-y-0.5">
+        <p className="text-sm font-medium text-foreground truncate">{title}</p>
+        {username && (
+          <p className="text-xs text-muted-foreground">@{username}</p>
+        )}
+        {niche && (
+          <span className="inline-block text-xs bg-secondary text-secondary-foreground px-2 py-0.5 rounded-sm">
+            {niche}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default ArtworkCard;

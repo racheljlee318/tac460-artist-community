@@ -1,0 +1,133 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import NavBar from "@/components/NavBar";
+import ArtworkGrid from "@/components/ArtworkGrid";
+import { Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
+
+const NICHES = [
+  "All",
+  "Fine Art Artist",
+  "Graphic Designer",
+  "Performing Artist",
+  "Car Designer",
+  "Other",
+];
+
+const Explore = () => {
+  const [artworks, setArtworks] = useState<any[]>([]);
+  const [search, setSearch] = useState("");
+  const [niche, setNiche] = useState("All");
+  const [loading, setLoading] = useState(true);
+
+  const fetchArtworks = async () => {
+    setLoading(true);
+    const { data: artData } = await supabase
+      .from("artworks")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    const { data: profilesData } = await supabase.from("profiles").select("user_id, username, niche, niche_other");
+
+    const profileMap = new Map((profilesData || []).map((p: any) => [p.user_id, p]));
+
+    let results = (artData || []).map((a: any) => {
+      const p = profileMap.get(a.user_id);
+      return {
+        id: a.id,
+        title: a.title,
+        image_url: a.image_url,
+        username: p?.username || "",
+        niche: p?.niche === "Other" ? p?.niche_other : p?.niche,
+        raw_niche: p?.niche,
+      };
+    });
+
+    // Client-side filter
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      results = results.filter(
+        (r: any) =>
+          r.title.toLowerCase().includes(q) ||
+          r.username.toLowerCase().includes(q)
+      );
+    }
+    if (niche !== "All") {
+      results = results.filter((r: any) => r.raw_niche === niche);
+    }
+
+    setArtworks(results);
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    fetchArtworks();
+  }, [search, niche]);
+
+  return (
+    <div className="min-h-screen bg-background">
+      <NavBar />
+      <div className="max-w-6xl mx-auto px-6 py-8 animate-fade-in">
+        {/* Search bar */}
+        <div className="flex items-center gap-3 mb-6">
+          <Search size={24} className="text-foreground shrink-0" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search artworks or artists..."
+            className="bg-background border border-border h-11 text-base"
+          />
+        </div>
+
+        {/* Content area */}
+        <div className="flex gap-8">
+          <div className="flex-1">
+            <h1 className="text-3xl font-heading font-extrabold mb-6">
+              Discover new creatives!
+            </h1>
+
+            {/* Niche filter */}
+            <div className="flex flex-wrap gap-2 mb-8">
+              {NICHES.map((n) => (
+                <button
+                  key={n}
+                  onClick={() => setNiche(n)}
+                  className={`px-4 py-1.5 rounded-full text-sm transition-colors ${
+                    niche === n
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-secondary text-secondary-foreground hover:bg-accent"
+                  }`}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+
+            {loading ? (
+              <p className="text-muted-foreground text-center py-16">Loading...</p>
+            ) : artworks.length === 0 ? (
+              <p className="text-muted-foreground text-center py-16">No artworks found</p>
+            ) : (
+              <ArtworkGrid artworks={artworks} columns={4} />
+            )}
+          </div>
+
+          {/* Sidebar cards */}
+          <div className="hidden lg:flex flex-col gap-4 w-52 shrink-0">
+            <div className="bg-card border border-border rounded-md p-6 h-36 flex items-center justify-center">
+              <span className="text-sm text-muted-foreground">My events</span>
+            </div>
+            <div className="bg-card border border-border rounded-md p-4">
+              <p className="text-sm font-medium text-foreground">Prompt of the day</p>
+              <p className="text-xs text-muted-foreground mt-2">
+                "Draw something that makes you feel at peace"
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Explore;
