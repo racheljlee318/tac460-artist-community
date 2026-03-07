@@ -6,6 +6,7 @@ interface Artwork {
   image_url: string;
   username?: string;
   niche?: string;
+  avatar_config?: any;
 }
 
 interface ArtworkGridProps {
@@ -27,6 +28,7 @@ const ArtworkGrid = ({ artworks, columns = 3 }: ArtworkGridProps) => {
           title={art.title}
           username={art.username}
           niche={art.niche}
+          avatarConfig={art.avatar_config}
         />
       ))}
     </div>

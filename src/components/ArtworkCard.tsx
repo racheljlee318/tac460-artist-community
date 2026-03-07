@@ -1,11 +1,14 @@
+import AvatarRenderer, { DEFAULT_AVATAR } from "./AvatarRenderer";
+
 interface ArtworkCardProps {
   imageUrl: string;
   title: string;
   username?: string;
   niche?: string;
+  avatarConfig?: any;
 }
 
-const ArtworkCard = ({ imageUrl, title, username, niche }: ArtworkCardProps) => {
+const ArtworkCard = ({ imageUrl, title, username, niche, avatarConfig }: ArtworkCardProps) => {
   return (
     <div className="group animate-fade-in">
       <div className="aspect-square bg-card rounded-sm overflow-hidden border border-border">
@@ -19,7 +22,10 @@ const ArtworkCard = ({ imageUrl, title, username, niche }: ArtworkCardProps) => 
       <div className="mt-2 space-y-0.5">
         <p className="text-sm font-medium text-foreground truncate">{title}</p>
         {username && (
-          <p className="text-xs text-muted-foreground">@{username}</p>
+          <div className="flex items-center gap-1.5">
+            <AvatarRenderer config={avatarConfig || DEFAULT_AVATAR} size={18} />
+            <p className="text-xs text-muted-foreground">@{username}</p>
+          </div>
         )}
         {niche && (
           <span className="inline-block text-xs bg-secondary text-secondary-foreground px-2 py-0.5 rounded-sm">
