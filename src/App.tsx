@@ -11,6 +11,7 @@ import MyPage from "./pages/MyPage";
 import Explore from "./pages/Explore";
 import ForgotPassword from "./pages/ForgotPassword";
 import SocialEvents from "./pages/SocialEvents";
+import CreateAvatar from "./pages/CreateAvatar";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -36,6 +37,14 @@ const App = () => (
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/social-events" element={<SocialEvents />} />
             <Route path="/explore" element={<Explore />} />
+            <Route
+              path="/create-avatar"
+              element={
+                <ProtectedRoute>
+                  <CreateAvatar />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/mypage"
               element={

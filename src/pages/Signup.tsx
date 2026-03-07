@@ -66,8 +66,8 @@ const Signup = () => {
         }).eq("user_id", user.id);
       }
 
-      toast.success("Account created! Please check your email to verify.");
-      navigate("/login");
+      toast.success("Account created!");
+      navigate("/create-avatar");
     } catch (err: any) {
       toast.error(err.message || "Signup failed");
     } finally {
