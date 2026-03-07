@@ -4,12 +4,18 @@ import { useAuth } from "@/contexts/AuthContext";
 import NavBar from "@/components/NavBar";
 import ArtworkGrid from "@/components/ArtworkGrid";
 import UploadArtworkModal from "@/components/UploadArtworkModal";
+import AvatarRenderer, { AvatarConfig, DEFAULT_AVATAR } from "@/components/AvatarRenderer";
+import AvatarBuilder from "@/components/AvatarBuilder";
 import { Pencil, User } from "lucide-react";
+import { toast } from "sonner";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const MyPage = () => {
-  const { user, profile } = useAuth();
+  const { user, profile, refreshProfile } = useAuth();
   const [artworks, setArtworks] = useState<any[]>([]);
   const [showUpload, setShowUpload] = useState(false);
+  const [showAvatarEdit, setShowAvatarEdit] = useState(false);
+  const [savingAvatar, setSavingAvatar] = useState(false);
 
   const fetchArtworks = async () => {
     if (!user) return;
@@ -24,6 +30,27 @@ const MyPage = () => {
   useEffect(() => {
     fetchArtworks();
   }, [user]);
+
+  const avatarConfig: AvatarConfig = (profile as any)?.avatar_config || DEFAULT_AVATAR;
+
+  const handleAvatarSave = async (config: AvatarConfig) => {
+    if (!user) return;
+    setSavingAvatar(true);
+    try {
+      const { error } = await supabase
+        .from("profiles")
+        .update({ avatar_config: config as any })
+        .eq("user_id", user.id);
+      if (error) throw error;
+      await refreshProfile();
+      toast.success("Avatar updated!");
+      setShowAvatarEdit(false);
+    } catch (err: any) {
+      toast.error(err.message || "Failed to update avatar");
+    } finally {
+      setSavingAvatar(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -45,13 +72,20 @@ const MyPage = () => {
 
         {/* Avatar + artworks layout */}
         <div className="flex flex-col items-center mb-10">
-          <div className="w-40 h-40 rounded-full bg-accent flex items-center justify-center mb-6">
+          <button
+            onClick={() => setShowAvatarEdit(true)}
+            className="relative group mb-6"
+            title="Edit avatar"
+          >
             {profile?.avatar_url ? (
-              <img src={profile.avatar_url} alt="Avatar" className="w-full h-full rounded-full object-cover" />
+              <img src={profile.avatar_url} alt="Avatar" className="w-40 h-40 rounded-full object-cover" />
             ) : (
-              <User size={64} className="text-muted-foreground" />
+              <AvatarRenderer config={avatarConfig} size={160} />
             )}
-          </div>
+            <div className="absolute inset-0 bg-black/30 rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+              <Pencil size={24} className="text-white" />
+            </div>
+          </button>
           <p className="text-sm text-muted-foreground mb-8">
             {profile?.niche === "Other" ? profile?.niche_other : profile?.niche}
           </p>
@@ -93,6 +127,20 @@ const MyPage = () => {
         onClose={() => setShowUpload(false)}
         onUploaded={fetchArtworks}
       />
+
+      {/* Avatar edit dialog */}
+      <Dialog open={showAvatarEdit} onOpenChange={setShowAvatarEdit}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="font-heading">Edit Your Avatar</DialogTitle>
+          </DialogHeader>
+          <AvatarBuilder
+            initialConfig={avatarConfig}
+            onSave={handleAvatarSave}
+            saving={savingAvatar}
+          />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
