@@ -11,6 +11,7 @@ import MyPage from "./pages/MyPage";
 import Explore from "./pages/Explore";
 import ForgotPassword from "./pages/ForgotPassword";
 import SocialEvents from "./pages/SocialEvents";
+import CreateAvatar from "./pages/CreateAvatar";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
