@@ -12,6 +12,7 @@ interface Profile {
   niche: string;
   niche_other: string | null;
   avatar_url: string | null;
+  avatar_config: any | null;
 }
 
 interface AuthContextType {
