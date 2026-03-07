@@ -27,7 +27,7 @@ const Explore = () => {
       .select("*")
       .order("created_at", { ascending: false });
 
-    const { data: profilesData } = await supabase.from("profiles").select("user_id, username, niche, niche_other");
+    const { data: profilesData } = await supabase.from("profiles").select("user_id, username, niche, niche_other, avatar_config");
 
     const profileMap = new Map((profilesData || []).map((p: any) => [p.user_id, p]));
 
@@ -40,6 +40,7 @@ const Explore = () => {
         username: p?.username || "",
         niche: p?.niche === "Other" ? p?.niche_other : p?.niche,
         raw_niche: p?.niche,
+        avatar_config: p?.avatar_config || null,
       };
     });
 
