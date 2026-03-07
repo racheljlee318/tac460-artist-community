@@ -6,7 +6,7 @@ import ArtworkGrid from "@/components/ArtworkGrid";
 import UploadArtworkModal from "@/components/UploadArtworkModal";
 import AvatarRenderer, { AvatarConfig, DEFAULT_AVATAR } from "@/components/AvatarRenderer";
 import AvatarBuilder from "@/components/AvatarBuilder";
-import { Pencil, User } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
