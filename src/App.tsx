@@ -38,6 +38,14 @@ const App = () => (
             <Route path="/social-events" element={<SocialEvents />} />
             <Route path="/explore" element={<Explore />} />
             <Route
+              path="/create-avatar"
+              element={
+                <ProtectedRoute>
+                  <CreateAvatar />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/mypage"
               element={
                 <ProtectedRoute>
