@@ -12,9 +12,6 @@ const NavBar = () => {
 
   return (
     <nav className="w-full bg-secondary px-6 py-3 flex items-center justify-end gap-6 font-body text-sm">
-      <Link to="/" className="text-foreground hover:text-muted-foreground transition-colors">
-        Home
-      </Link>
       <Link to="/explore" className="text-foreground hover:text-muted-foreground transition-colors">
         Explore
       </Link>
