@@ -145,7 +145,19 @@ const Explore = () => {
                 "Draw something that makes you feel at peace"
               </p>
 
-            </div>
+              <button
+                onClick={() => setTag(tag === "Prompt of the day" ? "All" : "Prompt of the day")}
+                className={`mt-3 w-full px-3 py-2 rounded-md text-sm transition-colors ${
+                  tag === "Prompt of the day"
+                    ? "bg-purple-200 border border-purple-300"
+                    : "bg-gray-200 hover:bg-purple-200"
+                }`}
+              >
+                {tag === "Prompt of the day"
+                  ? "Show all artworks"
+                  : "View prompt artworks"}
+              </button>
+          </div>
 
           </div>
         </div>
