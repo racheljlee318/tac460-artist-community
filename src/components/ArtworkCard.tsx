@@ -6,9 +6,10 @@ interface ArtworkCardProps {
   username?: string;
   niche?: string;
   avatarConfig?: any;
+  tag?: string;
 }
 
-const ArtworkCard = ({ imageUrl, title, username, niche, avatarConfig }: ArtworkCardProps) => {
+const ArtworkCard = ({ imageUrl, title, username, niche, avatarConfig, tag, }: ArtworkCardProps) => {
   return (
     <div className="group animate-fade-in">
       <div className="aspect-square bg-card rounded-sm overflow-hidden border border-border">
@@ -27,10 +28,20 @@ const ArtworkCard = ({ imageUrl, title, username, niche, avatarConfig }: Artwork
             <p className="text-xs text-muted-foreground">@{username}</p>
           </div>
         )}
-        {niche && (
-          <span className="inline-block text-xs bg-secondary text-secondary-foreground px-2 py-0.5 rounded-sm">
-            {niche}
-          </span>
+        {(niche || tag) && (
+          <div className="flex flex-wrap gap-1 mt-1">
+            {niche && (
+              <span className="inline-block text-xs bg-secondary text-secondary-foreground px-2 py-0.5 rounded-sm">
+                {niche}
+              </span>
+            )}
+
+            {tag && (
+              <span className="inline-block text-xs bg-secondary text-secondary-foreground px-2 py-0.5 rounded-sm">
+                {tag}
+              </span>
+            )}
+          </div>
         )}
       </div>
     </div>
