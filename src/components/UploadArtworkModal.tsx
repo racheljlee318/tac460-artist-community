@@ -12,14 +12,26 @@ interface UploadArtworkModalProps {
   open: boolean;
   onClose: () => void;
   onUploaded: () => void;
+  defaultTag?: string;
+  availableTags?: string[];
 }
 
-const UploadArtworkModal = ({ open, onClose, onUploaded }: UploadArtworkModalProps) => {
+const UploadArtworkModal = ({
+  open,
+  onClose, 
+  onUploaded,
+  defaultTag = "Prompt of the day",
+  availableTags = ["Prompt of the day", "Other"],
+ }: UploadArtworkModalProps) => {
   const { user } = useAuth();
   const [title, setTitle] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+
+  const [selectedTag, setSelectedTag] = useState(defaultTag);
+  const [customTag, setCustomTag] = useState("");
+
   const fileRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -39,6 +51,8 @@ const UploadArtworkModal = ({ open, onClose, onUploaded }: UploadArtworkModalPro
   };
 
   const handleSubmit = async () => {
+    const finalTag = selectedTag === "Other" ? customTag.trim() : selectedTag;
+
     if (!user || !file || !title.trim()) {
       toast.error("Please add a title and image");
       return;
@@ -60,6 +74,7 @@ const UploadArtworkModal = ({ open, onClose, onUploaded }: UploadArtworkModalPro
         user_id: user.id,
         title: title.trim(),
         image_url: urlData.publicUrl,
+        tag: finalTag,
       });
       if (insertError) throw insertError;
 
@@ -67,6 +82,8 @@ const UploadArtworkModal = ({ open, onClose, onUploaded }: UploadArtworkModalPro
       setTitle("");
       setFile(null);
       setPreview(null);
+      setSelectedTag(defaultTag);
+      setCustomTag("");
       onUploaded();
       onClose();
     } catch (err: any) {
@@ -92,6 +109,35 @@ const UploadArtworkModal = ({ open, onClose, onUploaded }: UploadArtworkModalPro
               maxLength={100}
             />
           </div>
+
+          <div>
+            <Label>Tag</Label>
+            <select
+              value={selectedTag}
+              onChange={(e) => setSelectedTag(e.target.value)}
+              className="w-full mt-1 h-10 rounded-md border border-input bg-background px-3 text-sm"
+            >
+              {availableTags.map((tag) => (
+                <option key={tag} value={tag}>
+                  {tag}
+                </option>
+              ))}
+            </select>
+          </div>
+
+
+          {selectedTag === "Other" && (
+            <div>
+              <Label>Custom Tag</Label>
+              <Input
+                value={customTag}
+                onChange={(e) => setCustomTag(e.target.value)}
+                placeholder="Enter your own tag"
+                maxLength={50}
+              />
+            </div>
+          )}
+
           <div>
             <Label>Image</Label>
             <div
