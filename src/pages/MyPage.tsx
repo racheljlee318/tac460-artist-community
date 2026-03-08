@@ -6,9 +6,11 @@ import ArtworkGrid from "@/components/ArtworkGrid";
 import UploadArtworkModal from "@/components/UploadArtworkModal";
 import AvatarRenderer, { AvatarConfig, DEFAULT_AVATAR } from "@/components/AvatarRenderer";
 import AvatarBuilder from "@/components/AvatarBuilder";
-import { Pencil, Plus } from "lucide-react";
+import WordCountTextarea from "@/components/WordCountTextarea";
+import { Pencil, Plus, Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 
 const MyPage = () => {
   const { user, profile, refreshProfile } = useAuth();
@@ -16,6 +18,9 @@ const MyPage = () => {
   const [showUpload, setShowUpload] = useState(false);
   const [showAvatarEdit, setShowAvatarEdit] = useState(false);
   const [savingAvatar, setSavingAvatar] = useState(false);
+  const [editingBio, setEditingBio] = useState(false);
+  const [bioText, setBioText] = useState("");
+  const [savingBio, setSavingBio] = useState(false);
 
   const fetchArtworks = async () => {
     if (!user) return;
@@ -30,6 +35,10 @@ const MyPage = () => {
   useEffect(() => {
     fetchArtworks();
   }, [user]);
+
+  useEffect(() => {
+    if (profile) setBioText(profile.bio || "");
+  }, [profile]);
 
   const avatarConfig: AvatarConfig = (profile as any)?.avatar_config || DEFAULT_AVATAR;
 
@@ -52,6 +61,39 @@ const MyPage = () => {
     }
   };
 
+  const handleBioSave = async () => {
+    if (!user) return;
+    setSavingBio(true);
+    try {
+      const { error } = await supabase
+        .from("profiles")
+        .update({ bio: bioText.trim() || null } as any)
+        .eq("user_id", user.id);
+      if (error) throw error;
+      await refreshProfile();
+      toast.success("Bio updated!");
+      setEditingBio(false);
+    } catch (err: any) {
+      toast.error(err.message || "Failed to update bio");
+    } finally {
+      setSavingBio(false);
+    }
+  };
+
+  const handleCaptionSave = async (artworkId: string, caption: string) => {
+    try {
+      const { error } = await supabase
+        .from("artworks")
+        .update({ caption: caption.trim() || null })
+        .eq("id", artworkId);
+      if (error) throw error;
+      toast.success("Caption updated!");
+      fetchArtworks();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to update caption");
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <NavBar />
@@ -70,7 +112,7 @@ const MyPage = () => {
           </button>
         </div>
 
-        {/* Avatar + artworks layout */}
+        {/* Avatar + bio layout */}
         <div className="flex flex-col items-center mb-10">
           <button
             onClick={() => setShowAvatarEdit(true)}
@@ -86,9 +128,54 @@ const MyPage = () => {
               <Pencil size={24} className="text-white" />
             </div>
           </button>
-          <p className="text-sm text-muted-foreground mb-8">
+          <p className="text-sm text-muted-foreground mb-4">
             {profile?.niche === "Other" ? profile?.niche_other : profile?.niche}
           </p>
+
+          {/* Bio section */}
+          <div className="w-full max-w-lg">
+            {editingBio ? (
+              <div className="space-y-2">
+                <WordCountTextarea
+                  value={bioText}
+                  onChange={setBioText}
+                  maxWords={250}
+                  placeholder="Tell us about yourself..."
+                  rows={4}
+                />
+                <div className="flex justify-end gap-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setEditingBio(false);
+                      setBioText(profile?.bio || "");
+                    }}
+                    disabled={savingBio}
+                  >
+                    <X size={16} className="mr-1" /> Cancel
+                  </Button>
+                  <Button size="sm" onClick={handleBioSave} disabled={savingBio}>
+                    <Check size={16} className="mr-1" /> {savingBio ? "Saving..." : "Save"}
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="text-center">
+                {profile?.bio ? (
+                  <p className="text-sm text-foreground whitespace-pre-wrap">{profile.bio}</p>
+                ) : (
+                  <p className="text-sm text-muted-foreground italic">No bio added yet.</p>
+                )}
+                <button
+                  onClick={() => setEditingBio(true)}
+                  className="mt-2 text-xs text-muted-foreground hover:text-foreground underline transition-colors"
+                >
+                  {profile?.bio ? "Edit Bio" : "Add Bio"}
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         {artworks.length === 0 ? (
@@ -107,9 +194,12 @@ const MyPage = () => {
               id: a.id,
               title: a.title,
               image_url: a.image_url,
+              caption: a.caption,
               tag: a.tag,
             }))}
             columns={3}
+            editable
+            onCaptionSave={handleCaptionSave}
           />
         )}
 
