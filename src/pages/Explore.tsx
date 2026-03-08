@@ -14,11 +14,24 @@ const NICHES = [
   "Other",
 ];
 
+const TAGS = [
+  "All",
+  "Prompt of the day",
+  "Illustration",
+  "Painting",
+  "Character Design",
+  "Concept Art",
+  "Photography",
+  "Graphic Design",
+  "Other",
+];
+
 const Explore = () => {
   const [artworks, setArtworks] = useState<any[]>([]);
   const [search, setSearch] = useState("");
   const [niche, setNiche] = useState("All");
   const [loading, setLoading] = useState(true);
+  const [tag, setTag] = useState("All");
 
   const fetchArtworks = async () => {
     setLoading(true);
@@ -41,6 +54,7 @@ const Explore = () => {
         niche: p?.niche === "Other" ? p?.niche_other : p?.niche,
         raw_niche: p?.niche,
         avatar_config: p?.avatar_config || null,
+        tag: a.tag || "",
       };
     });
 
@@ -50,11 +64,16 @@ const Explore = () => {
       results = results.filter(
         (r: any) =>
           r.title.toLowerCase().includes(q) ||
-          r.username.toLowerCase().includes(q)
+          r.username.toLowerCase().includes(q) ||
+          r.tag.toLowerCase().includes(q)
       );
     }
     if (niche !== "All") {
       results = results.filter((r: any) => r.raw_niche === niche);
+    }
+
+    if (tag !== "All") {
+      results = results.filter((r: any) => r.tag === tag);
     }
 
     setArtworks(results);
@@ -63,7 +82,7 @@ const Explore = () => {
 
   useEffect(() => {
     fetchArtworks();
-  }, [search, niche]);
+  }, [search, niche, tag]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -75,7 +94,7 @@ const Explore = () => {
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search artworks or artists..."
+            placeholder="Search artworks, artists, or tags..."
             className="bg-background border border-border h-11 text-base"
           />
         </div>
@@ -89,6 +108,7 @@ const Explore = () => {
 
             {/* Niche filter */}
             <div className="flex flex-wrap gap-2 mb-8">
+              
               {NICHES.map((n) => (
                 <button
                   key={n}
@@ -118,12 +138,15 @@ const Explore = () => {
             <div className="bg-card border border-border rounded-md p-6 h-36 flex items-center justify-center">
               <span className="text-sm text-muted-foreground">My events</span>
             </div>
+
             <div className="bg-card border border-border rounded-md p-4">
               <p className="text-sm font-medium text-foreground">Prompt of the day</p>
               <p className="text-xs text-muted-foreground mt-2">
                 "Draw something that makes you feel at peace"
               </p>
+
             </div>
+
           </div>
         </div>
       </div>

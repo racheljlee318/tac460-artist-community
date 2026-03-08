@@ -107,6 +107,7 @@ const MyPage = () => {
               id: a.id,
               title: a.title,
               image_url: a.image_url,
+              tag: a.tag,
             }))}
             columns={3}
           />
