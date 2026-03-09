@@ -195,6 +195,7 @@ const MyPage = () => {
               title: a.title,
               image_url: a.image_url,
               caption: a.caption,
+              tag: a.tag,
             }))}
             columns={3}
             editable
