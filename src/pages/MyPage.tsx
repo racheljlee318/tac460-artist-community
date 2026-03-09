@@ -80,17 +80,17 @@ const MyPage = () => {
     }
   };
 
-  const handleCaptionSave = async (artworkId: string, caption: string) => {
+  const handleTagSave = async (artworkId: string, tag: string) => {
     try {
       const { error } = await supabase
         .from("artworks")
-        .update({ caption: caption.trim() || null })
+        .update({ tag: tag.trim() || null })
         .eq("id", artworkId);
       if (error) throw error;
-      toast.success("Caption updated!");
+      toast.success("Tag updated!");
       fetchArtworks();
     } catch (err: any) {
-      toast.error(err.message || "Failed to update caption");
+      toast.error(err.message || "Failed to update tag");
     }
   };
 
@@ -194,12 +194,9 @@ const MyPage = () => {
               id: a.id,
               title: a.title,
               image_url: a.image_url,
-              caption: a.caption,
               tag: a.tag,
             }))}
             columns={3}
-            editable
-            onCaptionSave={handleCaptionSave}
           />
         )}
 

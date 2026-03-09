@@ -25,25 +25,25 @@ export function useEvents() {
   const eventsQuery = useQuery({
     queryKey: ["events", user?.id],
     queryFn: async (): Promise<EventWithTags[]> => {
-      const { data: events, error } = await supabase
+      const { data: events, error } = await (supabase as any)
         .from("events")
         .select("*")
         .order("date", { ascending: true });
       if (error) throw error;
 
-      const { data: tags } = await supabase.from("event_tags").select("*");
+      const { data: tags } = await (supabase as any).from("event_tags").select("*");
 
       let savedIds: Set<string> = new Set();
       let attendingIds: Set<string> = new Set();
 
       if (user) {
-        const { data: saved } = await supabase
+        const { data: saved } = await (supabase as any)
           .from("saved_events")
           .select("event_id")
           .eq("user_id", user.id);
         savedIds = new Set((saved ?? []).map((s: any) => s.event_id));
 
-        const { data: attending } = await supabase
+        const { data: attending } = await (supabase as any)
           .from("event_attendees")
           .select("event_id")
           .eq("user_id", user.id);
@@ -70,14 +70,14 @@ export function useEvents() {
     mutationFn: async ({ eventId, isSaved }: { eventId: string; isSaved: boolean }) => {
       if (!user) throw new Error("Must be logged in");
       if (isSaved) {
-        const { error } = await supabase
+        const { error } = await (supabase as any)
           .from("saved_events")
           .delete()
           .eq("user_id", user.id)
           .eq("event_id", eventId);
         if (error) throw error;
       } else {
-        const { error } = await supabase
+        const { error } = await (supabase as any)
           .from("saved_events")
           .insert({ user_id: user.id, event_id: eventId });
         if (error) throw error;
@@ -91,14 +91,14 @@ export function useEvents() {
     mutationFn: async ({ eventId, isAttending }: { eventId: string; isAttending: boolean }) => {
       if (!user) throw new Error("Must be logged in");
       if (isAttending) {
-        const { error } = await supabase
+        const { error } = await (supabase as any)
           .from("event_attendees")
           .delete()
           .eq("user_id", user.id)
           .eq("event_id", eventId);
         if (error) throw error;
       } else {
-        const { error } = await supabase
+        const { error } = await (supabase as any)
           .from("event_attendees")
           .insert({ user_id: user.id, event_id: eventId });
         if (error) throw error;
