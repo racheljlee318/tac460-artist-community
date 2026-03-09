@@ -45,6 +45,7 @@ export type Database = {
         Row: {
           avatar_config: Json | null
           avatar_url: string | null
+          bio: string | null
           created_at: string
           email: string
           id: string
@@ -59,6 +60,7 @@ export type Database = {
         Insert: {
           avatar_config?: Json | null
           avatar_url?: string | null
+          bio?: string | null
           created_at?: string
           email: string
           id?: string
@@ -73,6 +75,7 @@ export type Database = {
         Update: {
           avatar_config?: Json | null
           avatar_url?: string | null
+          bio?: string | null
           created_at?: string
           email?: string
           id?: string
