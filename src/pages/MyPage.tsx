@@ -94,6 +94,20 @@ const MyPage = () => {
     }
   };
 
+  const handleCaptionSave = async (artworkId: string, caption: string) => {
+    try {
+      const { error } = await supabase
+        .from("artworks")
+        .update({ caption: caption.trim() || null })
+        .eq("id", artworkId);
+      if (error) throw error;
+      toast.success("Caption updated!");
+      fetchArtworks();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to update caption");
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <NavBar />
@@ -189,13 +203,12 @@ const MyPage = () => {
             </button>
           </div>
         ) : (
-          <ArtworkGrid
+           <ArtworkGrid
             artworks={artworks.map((a) => ({
               id: a.id,
               title: a.title,
               image_url: a.image_url,
               caption: a.caption,
-              tag: a.tag,
             }))}
             columns={3}
             editable
