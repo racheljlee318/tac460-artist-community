@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { ArrowLeft } from "lucide-react";
+import logo from "@/assets/tac460_logo.png";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -31,47 +33,60 @@ const Login = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4">
+    <div className="flex min-h-screen flex-col items-center justify-center px-4 relative" style={{ backgroundColor: '#0f0f0f' }}>
+      <Link to="/" className="absolute top-6 left-6">
+        <ArrowLeft size={24} color="#888888" />
+      </Link>
       <div className="w-full max-w-sm animate-fade-in">
         {/* Logo */}
-        <div className="w-32 h-32 rounded-full bg-secondary flex items-center justify-center mx-auto mb-10">
-          <span className="text-lg font-heading font-bold text-secondary-foreground">LOGO</span>
+        <div className="flex flex-col items-center mb-10">
+          <img src={logo} alt="TAC460 Logo" className="w-40 h-40 invert" />
+          <h2 className="text-2xl font-heading font-bold tracking-wide" style={{ color: '#ffffff' }}>Artisphere</h2>
         </div>
 
-        <h1 className="text-2xl font-heading font-bold text-center mb-6">Login</h1>
+        <h1 className="text-2xl font-heading font-bold text-center mb-6" style={{ color: '#ffffff' }}>
+          Login
+        </h1>
 
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
-            <Label>Email</Label>
+            <Label style={{ color: '#a0a0a0' }}>Email</Label>
             <Input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="bg-secondary border-0"
+              className="border"
+              style={{ backgroundColor: '#1e1e1e', borderColor: '#2e2e2e', color: '#ffffff' }}
               placeholder="your@email.com"
             />
           </div>
           <div>
-            <Label>Password</Label>
+            <Label style={{ color: '#a0a0a0' }}>Password</Label>
             <Input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="bg-secondary border-0"
+              className="border"
+              style={{ backgroundColor: '#1e1e1e', borderColor: '#2e2e2e', color: '#ffffff' }}
               placeholder="••••••••"
             />
           </div>
-          <Button type="submit" disabled={loading} className="w-full h-12 font-heading">
+          <Button
+            type="submit"
+            disabled={loading}
+            className="w-full h-12 font-heading font-bold rounded-lg"
+            style={{ backgroundColor: '#ffffff', color: '#000000' }}
+          >
             {loading ? "Logging in..." : "Login"}
           </Button>
         </form>
 
         <div className="mt-4 text-center space-y-2">
-          <Link to="/signup" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <Link to="/signup" className="text-sm transition-colors" style={{ color: '#888888' }}>
             Don't have an account? Sign up
           </Link>
           <br />
-          <Link to="/forgot-password" className="text-sm text-muted-foreground underline hover:text-foreground transition-colors">
+          <Link to="/forgot-password" className="text-sm underline transition-colors" style={{ color: '#888888' }}>
             Forgot Password?
           </Link>
         </div>
