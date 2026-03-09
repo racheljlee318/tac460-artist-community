@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import NavBar from "@/components/NavBar";
 import ArtworkGrid from "@/components/ArtworkGrid";
 import { Search } from "lucide-react";
@@ -27,6 +28,7 @@ const TAGS = [
 ];
 
 const Explore = () => {
+  const { user } = useAuth();
   const [artworks, setArtworks] = useState<any[]>([]);
   const [search, setSearch] = useState("");
   const [niche, setNiche] = useState("All");
@@ -42,6 +44,16 @@ const Explore = () => {
 
     const { data: profilesData } = await supabase.from("profiles").select("user_id, username, niche, niche_other, avatar_config");
 
+    // Fetch user's reposts if logged in
+    let userReposts: Set<string> = new Set();
+    if (user) {
+      const { data: repostsData } = await supabase
+        .from("reposts")
+        .select("artwork_id")
+        .eq("user_id", user.id);
+      userReposts = new Set((repostsData || []).map((r: any) => r.artwork_id));
+    }
+
     const profileMap = new Map((profilesData || []).map((p: any) => [p.user_id, p]));
 
     let results = (artData || []).map((a: any) => {
@@ -55,6 +67,7 @@ const Explore = () => {
         raw_niche: p?.niche,
         avatar_config: p?.avatar_config || null,
         tag: a.tag || "",
+        isReposted: userReposts.has(a.id),
       };
     });
 
@@ -82,7 +95,7 @@ const Explore = () => {
 
   useEffect(() => {
     fetchArtworks();
-  }, [search, niche, tag]);
+  }, [search, niche, tag, user]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -129,7 +142,7 @@ const Explore = () => {
             ) : artworks.length === 0 ? (
               <p className="text-muted-foreground text-center py-16">No artworks found</p>
             ) : (
-              <ArtworkGrid artworks={artworks} columns={4} />
+              <ArtworkGrid artworks={artworks} columns={4} onRepostChange={fetchArtworks} />
             )}
           </div>
 
