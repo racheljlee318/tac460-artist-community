@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { ArrowLeft } from "lucide-react";
+import logo from "@/assets/tac460_logo.png";
 
 const NICHES = [
   "Fine Art Artist",
@@ -14,6 +16,9 @@ const NICHES = [
   "Car Designer",
   "Other",
 ];
+
+const inputStyle = { backgroundColor: '#1e1e1e', borderColor: '#2e2e2e', color: '#ffffff' };
+const labelStyle = { color: '#a0a0a0' };
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -76,13 +81,25 @@ const Signup = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <NavBar />
+    <div className="min-h-screen relative" style={{ backgroundColor: '#0f0f0f' }}>
+      <Link to="/" className="absolute top-6 left-6">
+        <ArrowLeft size={24} color="#888888" />
+      </Link>
       <div className="max-w-2xl mx-auto px-6 py-12 animate-fade-in">
-        <h1 className="text-3xl font-heading font-bold mb-1">Sign up</h1>
-        <p className="text-muted-foreground mb-8">
+        {/* Logo */}
+        <div className="flex flex-col items-center mb-8">
+          <img src={logo} alt="TAC460 Logo" className="w-80 h-80 invert" />
+          <h2 className="text-2xl font-heading font-bold tracking-wide" style={{ color: '#ffffff' }}>Artisphere</h2>
+        </div>
+
+        <h1 className="text-3xl font-heading font-bold mb-1" style={{ color: '#ffffff' }}>Sign up</h1>
+        <p className="mb-8" style={{ color: '#888888' }}>
           Already have an account?{" "}
-          <Link to="/login" className="bg-secondary px-3 py-1 rounded-full text-sm font-medium text-secondary-foreground hover:bg-accent transition-colors">
+          <Link
+            to="/login"
+            className="px-3 py-1 rounded-full text-sm font-medium transition-colors"
+            style={{ backgroundColor: '#1e1e1e', color: '#ffffff' }}
+          >
             Login here
           </Link>
         </p>
@@ -96,23 +113,24 @@ const Signup = () => {
             { label: "Zip Code", field: "zipCode", type: "text" },
           ].map(({ label, field, type }) => (
             <div key={field} className="flex items-center gap-4">
-              <Label className="w-32 text-right text-sm font-medium shrink-0">
+              <Label className="w-32 text-right text-sm font-medium shrink-0" style={labelStyle}>
                 {label}
               </Label>
               <Input
                 type={type}
                 value={(form as any)[field]}
                 onChange={(e) => update(field, e.target.value)}
-                className="bg-secondary border-0"
+                className="border"
+                style={inputStyle}
               />
             </div>
           ))}
 
           {/* Niche dropdown */}
           <div className="flex items-start gap-4">
-            <Label className="w-32 text-right text-sm font-medium shrink-0 pt-2">
+            <Label className="w-32 text-right text-sm font-medium shrink-0 pt-2" style={labelStyle}>
               What is your niche?
-              <span className="block text-xs text-muted-foreground mt-0.5">
+              <span className="block text-xs mt-0.5" style={{ color: '#666666' }}>
                 (What medium do you use? What kind of artist are you?)
               </span>
             </Label>
@@ -120,7 +138,8 @@ const Signup = () => {
               <select
                 value={form.niche}
                 onChange={(e) => update("niche", e.target.value)}
-                className="w-full h-10 px-3 bg-secondary border-0 rounded-md text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className="w-full h-10 px-3 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                style={{ backgroundColor: '#1e1e1e', borderColor: '#2e2e2e', color: '#ffffff' }}
               >
                 <option value="">Select your niche</option>
                 {NICHES.map((n) => (
@@ -132,14 +151,20 @@ const Signup = () => {
                   placeholder="Type your niche"
                   value={form.nicheOther}
                   onChange={(e) => update("nicheOther", e.target.value)}
-                  className="bg-secondary border-0"
+                  className="border"
+                  style={inputStyle}
                 />
               )}
             </div>
           </div>
 
           <div className="flex justify-center pt-4">
-            <Button type="submit" disabled={loading} className="w-48 h-12 text-base font-heading">
+            <Button
+              type="submit"
+              disabled={loading}
+              className="w-full h-12 text-base font-heading font-bold rounded-lg"
+              style={{ backgroundColor: '#ffffff', color: '#000000' }}
+            >
               {loading ? "Creating..." : "Next"}
             </Button>
           </div>
