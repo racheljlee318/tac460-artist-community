@@ -22,6 +22,8 @@ const MyPage = () => {
   const [bioText, setBioText] = useState("");
   const [savingBio, setSavingBio] = useState(false);
 
+  const [repostedArtworks, setRepostedArtworks] = useState<any[]>([]);
+
   const fetchArtworks = async () => {
     if (!user) return;
     const { data } = await supabase
@@ -32,8 +34,54 @@ const MyPage = () => {
     setArtworks(data || []);
   };
 
+  const fetchRepostedArtworks = async () => {
+    if (!user) return;
+    // Get user's reposts
+    const { data: repostsData } = await supabase
+      .from("reposts")
+      .select("artwork_id")
+      .eq("user_id", user.id);
+
+    if (!repostsData || repostsData.length === 0) {
+      setRepostedArtworks([]);
+      return;
+    }
+
+    const artworkIds = repostsData.map((r: any) => r.artwork_id);
+
+    // Fetch the actual artworks
+    const { data: artData } = await supabase
+      .from("artworks")
+      .select("*")
+      .in("id", artworkIds);
+
+    // Fetch profiles for usernames
+    const { data: profilesData } = await supabase
+      .from("profiles")
+      .select("user_id, username, niche, niche_other, avatar_config");
+
+    const profileMap = new Map((profilesData || []).map((p: any) => [p.user_id, p]));
+
+    const results = (artData || []).map((a: any) => {
+      const p = profileMap.get(a.user_id);
+      return {
+        id: a.id,
+        title: a.title,
+        image_url: a.image_url,
+        username: p?.username || "",
+        niche: p?.niche === "Other" ? p?.niche_other : p?.niche,
+        avatar_config: p?.avatar_config || null,
+        tag: a.tag || "",
+        isReposted: true,
+      };
+    });
+
+    setRepostedArtworks(results);
+  };
+
   useEffect(() => {
     fetchArtworks();
+    fetchRepostedArtworks();
   }, [user]);
 
   useEffect(() => {
@@ -91,6 +139,20 @@ const MyPage = () => {
       fetchArtworks();
     } catch (err: any) {
       toast.error(err.message || "Failed to update tag");
+    }
+  };
+
+  const handleCaptionSave = async (artworkId: string, caption: string) => {
+    try {
+      const { error } = await supabase
+        .from("artworks")
+        .update({ caption: caption.trim() || null })
+        .eq("id", artworkId);
+      if (error) throw error;
+      toast.success("Caption updated!");
+      fetchArtworks();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to update caption");
     }
   };
 
@@ -178,6 +240,8 @@ const MyPage = () => {
           </div>
         </div>
 
+        {/* My Artworks Section */}
+        <h2 className="text-xl font-heading font-semibold mb-4">My Artworks</h2>
         {artworks.length === 0 ? (
           <div className="text-center py-16">
             <p className="text-muted-foreground mb-4">No artworks yet</p>
@@ -189,15 +253,29 @@ const MyPage = () => {
             </button>
           </div>
         ) : (
-          <ArtworkGrid
+           <ArtworkGrid
             artworks={artworks.map((a) => ({
               id: a.id,
               title: a.title,
               image_url: a.image_url,
               tag: a.tag,
+              caption: a.caption,
             }))}
             columns={3}
+            showRepostButton={false}
           />
+        )}
+
+        {/* Reposted Artworks Section */}
+        {repostedArtworks.length > 0 && (
+          <>
+            <h2 className="text-xl font-heading font-semibold mt-12 mb-4">Reposted Artworks</h2>
+            <ArtworkGrid
+              artworks={repostedArtworks}
+              columns={3}
+              onRepostChange={fetchRepostedArtworks}
+            />
+          </>
         )}
 
         <div className="flex justify-center mt-10">
