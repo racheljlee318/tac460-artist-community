@@ -5,11 +5,6 @@ import NavBar from "@/components/NavBar";
 import ArtworkGrid from "@/components/ArtworkGrid";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { clarity } from 'react-microsoft-clarity';
-
-const projectId = "w120xygownId"
-
-clarity.init(projectId);
 
 const NICHES = [
   "All",

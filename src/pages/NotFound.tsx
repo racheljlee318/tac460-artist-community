@@ -1,10 +1,5 @@
 import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
-import { clarity } from 'react-microsoft-clarity';
-
-const projectId = "w120xygownId"
-
-clarity.init(projectId);
 
 const NotFound = () => {
   const location = useLocation();
