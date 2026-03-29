@@ -2,11 +2,11 @@ import { Link } from "react-router-dom";
 import { User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/tac460_logo.png";
-import { clarity } from 'react-microsoft-clarity';
+import Clarity from '@microsoft/clarity';
 
 const projectId = "w120xygownId"
 
-clarity.init(projectId);
+Clarity.init(projectId);
 
 const Landing = () => {
   return (

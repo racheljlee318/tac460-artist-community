@@ -11,11 +11,11 @@ import { Pencil, Plus, Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { clarity } from 'react-microsoft-clarity';
+import Clarity from '@microsoft/clarity';
 
 const projectId = "w120xygownId"
 
-clarity.init(projectId);
+Clarity.init(projectId);
 
 const MyPage = () => {
   const { user, profile, refreshProfile } = useAuth();
