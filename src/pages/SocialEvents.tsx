@@ -10,6 +10,9 @@ import { useEvents, type EventWithTags } from "@/hooks/useEvents";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { toast } from "@/hooks/use-toast";
+import { clarity } from 'react-microsoft-clarity';
+
+clarity.init(w120xygown);
 
 const SocialEvents = () => {
   const { user } = useAuth();

@@ -5,6 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { clarity } from 'react-microsoft-clarity';
+
+clarity.init(w120xygown);
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");

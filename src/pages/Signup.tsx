@@ -8,6 +8,9 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { ArrowLeft } from "lucide-react";
 import logo from "@/assets/tac460_logo.png";
+import { clarity } from 'react-microsoft-clarity';
+
+clarity.init(w120xygown);
 
 const NICHES = [
   "Fine Art Artist",

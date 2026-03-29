@@ -1,5 +1,8 @@
 import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
+import { clarity } from 'react-microsoft-clarity';
+
+clarity.init(w120xygown);
 
 const NotFound = () => {
   const location = useLocation();
