@@ -7,7 +7,9 @@ import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { clarity } from 'react-microsoft-clarity';
 
-clarity.init(w120xygown);
+const projectId = "w120xygownId"
+
+clarity.init(projectId);
 
 const NICHES = [
   "All",

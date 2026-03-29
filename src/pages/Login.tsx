@@ -9,7 +9,9 @@ import { ArrowLeft } from "lucide-react";
 import logo from "@/assets/tac460_logo.png";
 import { clarity } from 'react-microsoft-clarity';
 
-clarity.init(w120xygown);
+const projectId = "w120xygownId"
+
+clarity.init(projectId);
 
 const Login = () => {
   const navigate = useNavigate();

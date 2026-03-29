@@ -8,7 +8,9 @@ import { AvatarConfig } from "@/components/AvatarRenderer";
 import { toast } from "sonner";
 import { clarity } from 'react-microsoft-clarity';
 
-clarity.init(w120xygown);
+const projectId = "w120xygownId"
+
+clarity.init(projectId);
 
 const CreateAvatar = () => {
   const navigate = useNavigate();

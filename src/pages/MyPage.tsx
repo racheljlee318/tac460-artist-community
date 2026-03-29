@@ -13,7 +13,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { clarity } from 'react-microsoft-clarity';
 
-clarity.init(w120xygown);
+const projectId = "w120xygownId"
+
+clarity.init(projectId);
 
 const MyPage = () => {
   const { user, profile, refreshProfile } = useAuth();
