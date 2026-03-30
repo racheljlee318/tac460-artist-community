@@ -5,11 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import Clarity from '@microsoft/clarity';
-
-const projectId = "w120xygownId"
-
-Clarity.init(projectId);
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");

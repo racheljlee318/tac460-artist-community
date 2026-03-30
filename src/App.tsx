@@ -1,3 +1,4 @@
+import { useEffect} from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -13,8 +14,11 @@ import ForgotPassword from "./pages/ForgotPassword";
 import SocialEvents from "./pages/SocialEvents";
 import CreateAvatar from "./pages/CreateAvatar";
 import NotFound from "./pages/NotFound";
+import Clarity from '@microsoft/clarity';
 
 const queryClient = new QueryClient();
+
+const projectId = "w120xygown"
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, loading } = useAuth();
@@ -23,7 +27,12 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   return <>{children}</>;
 };
 
-const App = () => (
+const App = () => {
+    useEffect(() => { 
+    Clarity.init(projectId); 
+  }, []);
+  
+  return (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
@@ -59,6 +68,7 @@ const App = () => (
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
-);
+  );
+};
 
 export default App;

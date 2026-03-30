@@ -6,11 +6,6 @@ import NavBar from "@/components/NavBar";
 import AvatarBuilder from "@/components/AvatarBuilder";
 import { AvatarConfig } from "@/components/AvatarRenderer";
 import { toast } from "sonner";
-import Clarity from '@microsoft/clarity';
-
-const projectId = "w120xygownId"
-
-Clarity.init(projectId);
 
 const CreateAvatar = () => {
   const navigate = useNavigate();

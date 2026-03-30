@@ -10,11 +10,6 @@ import { useEvents, type EventWithTags } from "@/hooks/useEvents";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { toast } from "@/hooks/use-toast";
-import Clarity from '@microsoft/clarity';
-
-const projectId = "w120xygownId"
-
-Clarity.init(projectId);
 
 const SocialEvents = () => {
   const { user } = useAuth();
