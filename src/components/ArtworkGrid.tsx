@@ -7,7 +7,7 @@ interface Artwork {
   username?: string;
   niche?: string;
   avatar_config?: any;
-  tag?: string;
+  tags?: string[];
 }
 
 interface ArtworkGridProps {
@@ -16,9 +16,10 @@ interface ArtworkGridProps {
 }
 
 const ArtworkGrid = ({ artworks, columns = 3 }: ArtworkGridProps) => {
-  const gridCols = columns === 4
-    ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-4"
-    : "grid-cols-2 sm:grid-cols-3";
+  const gridCols =
+    columns === 4
+      ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-4"
+      : "grid-cols-2 sm:grid-cols-3";
 
   return (
     <div className={`grid ${gridCols} gap-4`}>
@@ -30,7 +31,7 @@ const ArtworkGrid = ({ artworks, columns = 3 }: ArtworkGridProps) => {
           username={art.username}
           niche={art.niche}
           avatarConfig={art.avatar_config}
-          tag={art.tag}
+          tags={art.tags || []}
         />
       ))}
     </div>

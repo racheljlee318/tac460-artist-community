@@ -12,58 +12,112 @@ interface UploadArtworkModalProps {
   open: boolean;
   onClose: () => void;
   onUploaded: () => void;
-  defaultTag?: string;
+  defaultTagLabel?: string;
   availableTags?: string[];
 }
 
 const UploadArtworkModal = ({
   open,
-  onClose, 
+  onClose,
   onUploaded,
-  defaultTag = "Prompt of the day",
-  availableTags = ["Prompt of the day", "Other"],
- }: UploadArtworkModalProps) => {
+  defaultTagLabel = "Add tag",
+  availableTags = ["Prompt of the day",],
+  
+}: UploadArtworkModalProps) => {
   const { user } = useAuth();
   const [title, setTitle] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
-  const [selectedTag, setSelectedTag] = useState(defaultTag);
+  const [selectedTag, setSelectedTag] = useState(defaultTagLabel);
   const [customTag, setCustomTag] = useState("");
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
 
   const fileRef = useRef<HTMLInputElement>(null);
+  const customTagRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0];
-    if (!f) return;
+    const nextFile = e.target.files?.[0];
+    if (!nextFile) return;
+
     const allowed = ["image/jpeg", "image/png", "image/webp"];
-    if (!allowed.includes(f.type)) {
+    if (!allowed.includes(nextFile.type)) {
       toast.error("Only JPG, PNG, and WebP files are allowed");
       return;
     }
-    if (f.size > 5 * 1024 * 1024) {
+
+    if (nextFile.size > 5 * 1024 * 1024) {
       toast.error("File must be under 5MB");
       return;
     }
-    setFile(f);
-    setPreview(URL.createObjectURL(f));
+
+    setFile(nextFile);
+    setPreview(URL.createObjectURL(nextFile));
+  };
+
+  const handleAddTag = () => {
+    let nextTag = "";
+
+    if (selectedTag === defaultTagLabel) return;
+
+    if (selectedTag === "Custom") {
+      nextTag = customTag.trim();
+    } else {
+      nextTag = selectedTag.trim();
+    }
+
+    if (!nextTag) return;
+
+    if (selectedTags.includes(nextTag)) {
+      toast.error("That tag has already been added");
+      return;
+    }
+
+    setSelectedTags((prev) => [...prev, nextTag]);
+
+    if (selectedTag === "Custom") {
+      setCustomTag("");
+      setTimeout(() => {
+        customTagRef.current?.focus();
+      }, 0);
+    } else {
+      setSelectedTag(defaultTagLabel);
+      setCustomTag("");
+    }
+  };
+
+  const handleRemoveTag = (tagToRemove: string) => {
+    setSelectedTags((prev) => prev.filter((t) => t !== tagToRemove));
+  };
+
+  const resetForm = () => {
+    setTitle("");
+    setFile(null);
+    setPreview(null);
+    setSelectedTag(defaultTagLabel);
+    setCustomTag("");
+    setSelectedTags([]);
+    if (fileRef.current) {
+      fileRef.current.value = "";
+    }
   };
 
   const handleSubmit = async () => {
-    const finalTag = selectedTag === "Other" ? customTag.trim() : selectedTag;
-
     if (!user || !file || !title.trim()) {
       toast.error("Please add a title and image");
       return;
     }
+
     setUploading(true);
     try {
       const ext = file.name.split(".").pop();
       const path = `${user.id}/${Date.now()}.${ext}`;
+
       const { error: uploadError } = await supabase.storage
         .from("artworks")
         .upload(path, file);
+
       if (uploadError) throw uploadError;
 
       const { data: urlData } = supabase.storage
@@ -74,16 +128,13 @@ const UploadArtworkModal = ({
         user_id: user.id,
         title: title.trim(),
         image_url: urlData.publicUrl,
-        tag: finalTag,
+        tags: selectedTags,
       });
+
       if (insertError) throw insertError;
 
       toast.success("Artwork uploaded!");
-      setTitle("");
-      setFile(null);
-      setPreview(null);
-      setSelectedTag(defaultTag);
-      setCustomTag("");
+      resetForm();
       onUploaded();
       onClose();
     } catch (err: any) {
@@ -94,11 +145,17 @@ const UploadArtworkModal = ({
   };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+    <Dialog
+      open={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) onClose();
+      }}
+    >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="font-heading">Upload Artwork</DialogTitle>
         </DialogHeader>
+
         <div className="space-y-4">
           <div>
             <Label>Title</Label>
@@ -111,32 +168,58 @@ const UploadArtworkModal = ({
           </div>
 
           <div>
-            <Label>Tag</Label>
-            <select
-              value={selectedTag}
-              onChange={(e) => setSelectedTag(e.target.value)}
-              className="w-full mt-1 h-10 rounded-md border border-input bg-background px-3 text-sm"
-            >
-              {availableTags.map((tag) => (
-                <option key={tag} value={tag}>
-                  {tag}
-                </option>
-              ))}
-            </select>
-          </div>
+            <Label>Tags</Label>
+            <div className="flex gap-2 mt-1">
+              <select
+                value={selectedTag}
+                onChange={(e) => setSelectedTag(e.target.value)}
+                className="w-full h-10 px-3 border rounded-md text-sm bg-background"
+              >
+                <option value={defaultTagLabel}>{defaultTagLabel}</option>
+                {availableTags.map((tag) => (
+                  <option key={tag} value={tag}>
+                    {tag}
+                  </option>
+                ))}
+                <option value="Custom">Custom</option>
+              </select>
 
+              <Button type="button" onClick={handleAddTag}>
+                Add
+              </Button>
+            </div>
 
-          {selectedTag === "Other" && (
-            <div>
-              <Label>Custom Tag</Label>
+            {selectedTag === "Custom" && (
               <Input
+                ref={customTagRef}
                 value={customTag}
                 onChange={(e) => setCustomTag(e.target.value)}
-                placeholder="Enter your own tag"
-                maxLength={50}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleAddTag();
+                  }
+                }}
+                placeholder="Enter custom tag"
+                className="mt-2"
               />
-            </div>
-          )}
+            )}
+
+            {selectedTags.length > 0 && (
+              <div className="flex flex-wrap gap-2 mt-3">
+                {selectedTags.map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => handleRemoveTag(tag)}
+                    className="px-3 py-1 rounded-full text-xs bg-secondary text-secondary-foreground"
+                  >
+                    {tag} ×
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
 
           <div>
             <Label>Image</Label>
@@ -153,6 +236,7 @@ const UploadArtworkModal = ({
                 </div>
               )}
             </div>
+
             <input
               ref={fileRef}
               type="file"
@@ -161,6 +245,7 @@ const UploadArtworkModal = ({
               className="hidden"
             />
           </div>
+
           <Button
             onClick={handleSubmit}
             disabled={uploading || !title.trim() || !file}
