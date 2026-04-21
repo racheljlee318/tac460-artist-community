@@ -20,6 +20,7 @@ export type Database = {
           id: string
           image_url: string
           tag: string | null
+          tags: string[] | null
           title: string
           user_id: string
         }
@@ -28,6 +29,7 @@ export type Database = {
           id?: string
           image_url: string
           tag?: string | null
+          tags?: string[] | null
           title: string
           user_id: string
         }
@@ -36,6 +38,7 @@ export type Database = {
           id?: string
           image_url?: string
           tag?: string | null
+          tags?: string[] | null
           title?: string
           user_id?: string
         }
